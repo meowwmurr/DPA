@@ -1,3 +1,6 @@
+package dsa.test;
+
+import dsa.AVLTree;
 import org.junit.jupiter.api.Test;
 
 import java.time.LocalDate;

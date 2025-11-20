@@ -1,3 +1,5 @@
+package dsa;
+
 import java.io.BufferedReader;
 import java.io.FileReader;
 import java.io.IOException;
@@ -10,7 +12,6 @@ public class MovieIndex {
     private final AVLTree<LocalDate> indexByDate = new AVLTree<>();
     private final AVLTree<Double> indexByVote = new AVLTree<>();
 
-    // индексы колонок в CSV
     private int idIndex = -1;
     private int titleIndex = -1;
     private int dateIndex = -1;
@@ -18,13 +19,13 @@ public class MovieIndex {
 
     public void loadFromCsv(String fileName) throws IOException {
         try (BufferedReader br = new BufferedReader(new FileReader(fileName))) {
-            String header = br.readLine(); // читаем заголовок
+            String header = br.readLine();
             if (header == null) {
                 return;
             }
 
             String[] headerParts = header.split(",", -1);
-            detectColumns(headerParts);  // определяем, где какие поля
+            detectColumns(headerParts);
 
             String line;
             while ((line = br.readLine()) != null) {
@@ -46,7 +47,9 @@ public class MovieIndex {
 
                     LocalDate date = null;
                     String rawDate = unquote(parts[dateIndex].trim());
-                    if (!rawDate.isEmpty() && !"null".equalsIgnoreCase(rawDate)) {
+                    if (!rawDate.isEmpty()
+                            && !"null".equalsIgnoreCase(rawDate)
+                            && !"na".equalsIgnoreCase(rawDate)) {
                         date = LocalDate.parse(rawDate);
                     }
 
@@ -65,14 +68,12 @@ public class MovieIndex {
                     indexByVote.insert(vote, id);
 
                 } catch (Exception e) {
-                    // пропускаем проблемную строку, но не падаем
                     e.printStackTrace();
                 }
             }
         }
     }
 
-    // определяем индексы колонок по заголовку
     private void detectColumns(String[] headerParts) {
         for (int i = 0; i < headerParts.length; i++) {
             String name = unquote(headerParts[i].trim()).toLowerCase(Locale.ROOT);
@@ -90,7 +91,6 @@ public class MovieIndex {
                     voteIndex = i;
                     break;
                 default:
-                    // другие колонки игнорируем
                     break;
             }
         }
@@ -99,7 +99,6 @@ public class MovieIndex {
         }
     }
 
-    // снятие внешних кавычек "..."
     private static String unquote(String s) {
         if (s == null) return "";
         s = s.trim();
